@@ -1,0 +1,2 @@
+# NFS povolit ve firewallu jen v zóně home, kde jsou zdroje = sítě TUL
+nfs_firewall_zone: home

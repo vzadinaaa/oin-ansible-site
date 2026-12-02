@@ -1,0 +1,40 @@
+# Společné proměnné pro všechny stroje ve skupině nfs (každý je server i klient)
+
+# --- Serverová část ---
+# Exportovaný adresář, vlastník oin má na obou strojích UID 1000,
+# takže kolega v roli klienta vystupuje na serveru jako "oin" a může zapisovat
+nfs_export_path: /srv/nfs/sdilena
+nfs_export_owner: oin
+nfs_export_mode: "0775"
+
+# Komu se adresář exportuje (sítě TUL) a s jakými volbami
+nfs_export_clients:
+  - 147.230.0.0/16
+  - 2001:718:1c01::/48
+nfs_export_options: rw,sync,no_subtree_check,root_squash
+
+# Konec SSH tunelu: kolega přichází přes ssh/sshd z lokálního IPv6 loopbacku
+# a z neprivilegovaného portu, proto u něj navíc volba insecure
+nfs_tunnel_client: "::1"
+nfs_tunnel_port: 12049
+
+# --- Klientská část ---
+# Server kolegy je dostupný přes SSH tunel na lokálním portu nfs_tunnel_port
+# (PC s WSL nepřijímá příchozí spojení a ve WSL nefungují privilegované zdrojové porty ven).
+# Při přímém spojení by tu bylo jméno serveru kolegy a v opts by chybělo port=
+nfs_peer_host: "::1"
+nfs_peer_export_path: "{{ nfs_export_path }}"
+nfs_mount_path: /mnt/nfs/kolega
+# soft: když je druhý stroj vypnutý, operace nad mountem skončí po timeoutu chybou a nevisí
+nfs_mount_options: "rw,nfsvers=4.2,port={{ nfs_tunnel_port }},soft,_netdev,nofail"
+
+# --- Názvy balíčků a služeb podle distribuce (ansible_facts.os_family) ---
+nfs_server_packages:
+  RedHat: [nfs-utils]
+  Debian: [nfs-kernel-server]
+nfs_client_packages:
+  RedHat: [nfs-utils]
+  Debian: [nfs-common]
+nfs_server_service:
+  RedHat: nfs-server
+  Debian: nfs-kernel-server

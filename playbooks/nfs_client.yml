@@ -1,0 +1,47 @@
+- name: NFS klient
+  hosts: nfs
+  become: true
+  tasks:
+    - name: Instalace klientských balíčků
+      ansible.builtin.package:
+        name: "{{ nfs_client_packages[ansible_facts['os_family']] }}"
+        state: present
+
+    # Jen na stroji, který má nfs_tunnel_remote (WSL): jeden SSH tunel pro oba směry
+    - name: SSH tunel k serveru kolegy (systemd služba)
+      ansible.builtin.template:
+        src: nfs-tunnel.service.j2
+        dest: /etc/systemd/system/nfs-tunnel.service
+        owner: root
+        group: root
+        mode: "0644"
+      when: nfs_tunnel_remote is defined
+      notify: Restart tunelu
+
+    - name: Spuštění tunelu
+      ansible.builtin.systemd_service:
+        name: nfs-tunnel
+        state: started
+        enabled: true
+        daemon_reload: true
+      when: nfs_tunnel_remote is defined
+
+    # Změněný tunel se musí restartovat ještě před mountem, ne až na konci playbooku
+    - name: Okamžité spuštění handlerů
+      ansible.builtin.meta: flush_handlers
+
+    # IPv6 adresa musí být v hranatých závorkách: [::1]:/cesta
+    - name: Připojení adresáře kolegy (fstab + mount)
+      ansible.posix.mount:
+        path: "{{ nfs_mount_path }}"
+        src: "{{ ('[' ~ nfs_peer_host ~ ']') if ':' in nfs_peer_host else nfs_peer_host }}:{{ nfs_peer_export_path }}"
+        fstype: nfs
+        opts: "{{ nfs_mount_options }}"
+        state: mounted
+
+  handlers:
+    - name: Restart tunelu
+      ansible.builtin.systemd_service:
+        name: nfs-tunnel
+        state: restarted
+        daemon_reload: true

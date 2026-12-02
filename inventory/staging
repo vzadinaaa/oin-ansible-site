@@ -4,3 +4,9 @@
 # or it can be removed, if staging environment is not used.
 # For more information, see https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html
 oin ansible_host=oin.nti.tul.cz ansible_user=oin
+wsl ansible_connection=local ansible_python_interpreter=/usr/bin/python3
+
+# Dvojice pro NFS: kazdy stroj je server i klient toho druheho
+[nfs]
+oin
+wsl

@@ -1,0 +1,2 @@
+# {{ ansible_managed }}
+{{ nfs_export_path }}{% for client in nfs_export_clients %} {{ client }}({{ nfs_export_options }}){% endfor %} {{ nfs_tunnel_client }}({{ nfs_export_options }},insecure)

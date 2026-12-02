@@ -1,0 +1,62 @@
+- name: NFS server
+  hosts: nfs
+  become: true
+  tasks:
+    - name: Instalace serverových balíčků
+      ansible.builtin.package:
+        name: "{{ nfs_server_packages[ansible_facts['os_family']] }}"
+        state: present
+
+    - name: Adresář pro NFS
+      ansible.builtin.file:
+        path: "{{ nfs_export_path }}"
+        state: directory
+        owner: "{{ nfs_export_owner }}"
+        group: "{{ nfs_export_owner }}"
+        mode: "{{ nfs_export_mode }}"
+
+    - name: SELinux – NFS smí exportovat i zapisovat
+      ansible.posix.seboolean:
+        name: nfs_export_all_rw
+        state: true
+        persistent: true
+      when: ansible_facts['selinux']['status'] | default('disabled') == 'enabled'
+
+    - name: Konfigurace exportů ze šablony
+      ansible.builtin.template:
+        src: exports.j2
+        dest: /etc/exports
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Znovunačtení exportů
+
+    - name: Spuštění NFS serveru
+      ansible.builtin.systemd_service:
+        name: "{{ nfs_server_service[ansible_facts['os_family']] }}"
+        state: started
+        enabled: true
+
+    - name: Sítě TUL ve firewallu
+      ansible.posix.firewalld:
+        zone: "{{ nfs_firewall_zone }}"
+        source: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop: "{{ nfs_export_clients }}"
+      when: nfs_firewall_zone is defined
+
+    - name: Povolení NFS ve firewallu
+      ansible.posix.firewalld:
+        zone: "{{ nfs_firewall_zone }}"
+        service: nfs
+        permanent: true
+        immediate: true
+        state: enabled
+      when: nfs_firewall_zone is defined
+
+  handlers:
+    - name: Znovunačtení exportů
+      ansible.builtin.command: exportfs -ra
+      changed_when: true

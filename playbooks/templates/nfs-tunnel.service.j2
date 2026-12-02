@@ -1,0 +1,14 @@
+# {{ ansible_managed }}
+[Unit]
+Description=SSH tunel pro vzajemne NFS s {{ nfs_tunnel_remote }}
+After=network-online.target {{ nfs_server_service[ansible_facts['os_family']] }}.service
+Wants=network-online.target
+
+[Service]
+User={{ nfs_tunnel_user }}
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L [::1]:{{ nfs_tunnel_port }}:[::1]:2049 -R [::1]:{{ nfs_tunnel_port }}:[::1]:2049 {{ nfs_tunnel_remote }}
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

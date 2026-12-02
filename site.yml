@@ -8,3 +8,7 @@
   ansible.builtin.import_playbook: playbooks/users.yml
 - name: Samba server
   ansible.builtin.import_playbook: playbooks/samba.yml
+- name: NFS server
+  ansible.builtin.import_playbook: playbooks/nfs_server.yml
+- name: NFS klient
+  ansible.builtin.import_playbook: playbooks/nfs_client.yml

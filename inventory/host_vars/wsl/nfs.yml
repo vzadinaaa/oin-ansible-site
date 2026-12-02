@@ -1,0 +1,7 @@
+# WSL (kolega) otevírá na oin SSH tunel pro oba směry:
+#   -L  WSL [::1]:12049 -> oin [::1]:2049   (WSL je klientem serveru oin)
+#   -R  oin [::1]:12049 -> WSL [::1]:2049   (oin je klientem serveru WSL)
+nfs_tunnel_user: oin
+nfs_tunnel_remote: oin@oin.nti.tul.cz
+
+# Bez firewalld – PC chrání firewall Windows
