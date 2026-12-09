@@ -1,0 +1,27 @@
+# Kanál repozitáře Dockeru (stable, test)
+docker_repo_channel: stable
+
+# Balíčky Docker Engine podle oficiálního návodu
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+# Python knihovna potřebná pro moduly community.docker na serveru
+docker_python_packages:
+  - python3-requests
+
+# Balíčky, které podle návodu kolidují s Docker Engine
+docker_conflicting_packages:
+  - docker
+  - docker-client
+  - docker-client-latest
+  - docker-common
+  - docker-latest
+  - docker-latest-logrotate
+  - docker-logrotate
+  - docker-engine
+  - podman
+  - runc

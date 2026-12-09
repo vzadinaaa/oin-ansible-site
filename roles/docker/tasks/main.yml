@@ -1,0 +1,36 @@
+- name: Odstranění konfliktních balíčků
+  ansible.builtin.dnf:
+    name: "{{ docker_conflicting_packages }}"
+    state: absent
+
+- name: GPG klíč repozitáře Dockeru
+  ansible.builtin.rpm_key:
+    key: "{{ docker_gpg_key_url }}"
+    fingerprint: "{{ docker_gpg_key_fingerprint }}"
+    state: present
+
+- name: Repozitář Docker CE
+  ansible.builtin.yum_repository:
+    name: "docker-ce-{{ docker_repo_channel }}"
+    description: "Docker CE {{ docker_repo_channel }} - $basearch"
+    baseurl: "{{ docker_repo_url }}"
+    gpgcheck: true
+    gpgkey: "{{ docker_gpg_key_url }}"
+    file: docker-ce
+
+- name: Instalace Docker Engine
+  ansible.builtin.dnf:
+    name: "{{ docker_packages }}"
+    state: present
+  notify: Restart Dockeru
+
+- name: Instalace Python knihoven pro community.docker
+  ansible.builtin.dnf:
+    name: "{{ docker_python_packages }}"
+    state: present
+
+- name: Spuštění Dockeru
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true

@@ -1,0 +1,3 @@
+hello_container_name: hello
+hello_port: 8080
+hello_firewall_zone: home

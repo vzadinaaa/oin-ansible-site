@@ -1,0 +1,23 @@
+- name: Docker Engine a testovací kontejner
+  hosts: oin
+  become: true
+  roles:
+    - docker
+  tasks:
+    - name: Kontejner nginxdemos/hello
+      community.docker.docker_container:
+        name: "{{ hello_container_name }}"
+        image: nginxdemos/hello
+        published_ports:
+          - "{{ hello_port }}:80"
+          - "[::]:{{ hello_port }}:80"
+        restart_policy: unless-stopped
+        state: started
+
+    - name: Port kontejneru ve firewallu pro síť TUL
+      ansible.posix.firewalld:
+        zone: "{{ hello_firewall_zone }}"
+        port: "{{ hello_port }}/tcp"
+        permanent: true
+        immediate: true
+        state: enabled
